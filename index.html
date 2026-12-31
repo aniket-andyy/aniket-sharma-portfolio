@@ -3,1708 +3,1176 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07090d">
-
-<title>Aniket (Andyy) — Digital Engineering Lab</title>
-<meta name="description" content="Aniket (Andyy) — AI/ML Developer. Exploring intelligence, computational systems, generative AI and digital engineering.">
+<title>Aniket (Andyy) — AI/ML Developer</title>
+<meta name="description" content="Aniket (Andyy) — AI/ML Developer building intelligent systems, generative AI applications and experimental digital engineering projects.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <style>
 :root{
   --bg:#07090d;
-  --panel:#0d1119;
+  --panel:#0c1017;
   --orange:#ff7138;
   --blue:#638dff;
-  --white:#f3f5f8;
-  --muted:#929baa;
-  --line:rgba(255,255,255,.10);
-  --mono:'JetBrains Mono',monospace;
-  --font:'Space Grotesk',sans-serif;
+  --white:#edf0f5;
+  --muted:#858d9d;
+  --line:rgba(255,255,255,.09);
 }
-
-*{box-sizing:border-box;margin:0;padding:0}
-
-html{
-  scroll-behavior:smooth;
-  scroll-padding-top:80px;
-}
-
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   background:var(--bg);
   color:var(--white);
-  font-family:var(--font);
+  font-family:'Space Grotesk',sans-serif;
   overflow-x:hidden;
 }
-
-body.loading{overflow:hidden}
-
-::selection{background:var(--orange);color:#08090b}
-
+body.intro-active{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+::selection{background:var(--orange);color:#090b0f}
+.mono{font-family:'JetBrains Mono',monospace}
+.orange{color:var(--orange)}
+.muted{color:var(--muted)}
 #world{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  z-index:0;
-  pointer-events:none;
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;opacity:.72;
 }
-
 .noise{
-  position:fixed;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  opacity:.035;
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
 }
-
-main,footer,nav{position:relative;z-index:2}
-
-a{color:inherit;text-decoration:none}
-
-button{font:inherit}
-
-.mono{font-family:var(--mono)}
-
-.orange{color:var(--orange)}
-.blue{color:var(--blue)}
-.muted{color:var(--muted)}
-
-.eyebrow{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  color:var(--orange);
-  font:11px var(--mono);
-  letter-spacing:.16em;
-  text-transform:uppercase;
-}
-
-.eyebrow:before{
-  content:"";
-  width:25px;
-  height:1px;
-  background:var(--orange);
-}
-
-nav{
-  position:fixed;
-  top:0;
-  left:0;
-  right:0;
-  height:76px;
-  padding:0 6vw;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  background:rgba(7,9,13,.76);
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line);
-  z-index:10;
-}
-
-.logo{
-  font-size:19px;
-  font-weight:700;
-  letter-spacing:-.06em;
-}
-
-.logo span{color:var(--orange)}
-
-.nav-links{
-  display:flex;
-  gap:30px;
-}
-
-.nav-links a{
-  font:11px var(--mono);
-  color:var(--muted);
-  transition:.3s;
-}
-
-.nav-links a:hover,
-.nav-links a.active{color:var(--orange)}
-
-.nav-status{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font:10px var(--mono);
-  color:var(--muted);
-}
-
-.status-dot{
-  width:7px;
-  height:7px;
-  background:#60db9c;
-  border-radius:50%;
-  box-shadow:0 0 12px #60db9c;
-  animation:blink 1.8s infinite;
-}
-
-@keyframes blink{
-  50%{opacity:.3}
-}
+main,.site-header,footer{position:relative;z-index:2}
 
 /* INTRO */
-
 #intro{
-  position:fixed;
-  inset:0;
-  z-index:100;
-  background:#07090d;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  transition:opacity 1s,visibility 1s;
+  position:fixed;inset:0;z-index:1000;background:#05070b;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;transition:opacity 1s ease,visibility 1s ease;
 }
-
-#intro.done{
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
+#intro.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#introCanvas{position:absolute;inset:0;width:100%;height:100%}
+.intro-vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 10%,rgba(0,0,0,.3) 65%,#05070b 100%);
 }
-
-.intro-content{
-  text-align:center;
-  position:relative;
-  z-index:2;
+.intro-top{
+  position:absolute;top:34px;left:5vw;right:5vw;
+  display:flex;justify-content:space-between;align-items:center;
+  font:10px 'JetBrains Mono',monospace;letter-spacing:2px;color:#788194;
+  z-index:3;
 }
-
-.intro-label{
-  font:10px var(--mono);
-  color:var(--orange);
-  letter-spacing:.3em;
-  margin-bottom:25px;
+.intro-top .brand{color:var(--orange)}
+.intro-bottom{
+  position:absolute;bottom:35px;left:5vw;right:5vw;
+  display:flex;justify-content:space-between;align-items:end;
+  z-index:3;gap:20px;
 }
-
+.intro-status{font:10px 'JetBrains Mono',monospace;color:#a1aaba;letter-spacing:1px}
+.intro-status strong{color:var(--orange);font-weight:400}
+.intro-controls{display:flex;gap:9px}
+.intro-controls button{
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.16);
+  color:#dce1eb;padding:10px 15px;font:10px 'JetBrains Mono',monospace;
+  cursor:pointer;letter-spacing:1px;transition:.25s;
+}
+.intro-controls button:hover{border-color:var(--orange);color:var(--orange)}
+.intro-center{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;width:90%;z-index:2;pointer-events:none;
+}
+.intro-kicker{
+  color:var(--orange);font:10px 'JetBrains Mono',monospace;
+  letter-spacing:5px;margin-bottom:22px;opacity:0;
+  animation:fadeUp 1s 1s forwards;
+}
 .intro-name{
-  font-size:clamp(45px,10vw,110px);
-  font-weight:700;
-  letter-spacing:-.075em;
-  line-height:.95;
-  opacity:0;
-  transform:translateY(35px);
-  animation:reveal 1.4s .5s forwards;
+  font-size:clamp(32px,8vw,100px);font-weight:700;letter-spacing:-.065em;
+  line-height:1.05;white-space:nowrap;
+  opacity:0;filter:blur(15px);transform:scale(.85);
+  text-shadow:0 0 40px rgba(255,113,56,.2);
 }
-
-.intro-name span{color:var(--orange)}
-
+.intro-name.show{animation:nameReveal 2.2s cubic-bezier(.16,1,.3,1) forwards}
 .intro-sub{
-  margin-top:24px;
-  color:var(--muted);
-  font:11px var(--mono);
-  letter-spacing:.15em;
-  opacity:0;
-  animation:fade .8s 1.5s forwards;
+  margin-top:22px;color:#8993a4;font:10px 'JetBrains Mono',monospace;
+  letter-spacing:3px;opacity:0;
+}
+.intro-sub.show{animation:fadeUp 1s forwards}
+.intro-progress{
+  position:absolute;bottom:0;left:0;height:2px;background:var(--orange);
+  width:0;z-index:5;box-shadow:0 0 15px var(--orange);
+}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+@keyframes nameReveal{
+  0%{opacity:0;filter:blur(15px);transform:scale(.85)}
+  60%{opacity:1;filter:blur(0);transform:scale(1.04)}
+  100%{opacity:1;filter:blur(0);transform:scale(1)}
 }
 
-.intro-line{
-  width:180px;
-  height:1px;
-  background:var(--line);
-  margin:35px auto 0;
-  overflow:hidden;
+/* HEADER */
+.site-header{
+  position:fixed;top:0;left:0;right:0;padding:24px 6vw;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid transparent;z-index:20;
+  transition:.3s;backdrop-filter:blur(0);
 }
-
-.intro-line:after{
-  content:"";
-  display:block;
-  width:35%;
-  height:100%;
-  background:var(--orange);
-  animation:load 3.5s forwards;
+.site-header.scrolled{
+  background:rgba(7,9,13,.82);backdrop-filter:blur(18px);
+  border-color:var(--line);padding-top:16px;padding-bottom:16px;
 }
+.logo{font-size:17px;font-weight:700;letter-spacing:-1px}
+.logo span{color:var(--orange)}
+.nav{display:flex;gap:30px;align-items:center}
+.nav a{font:10px 'JetBrains Mono',monospace;color:#a0a8b7;transition:.2s}
+.nav a:hover{color:var(--orange)}
+.nav .contact-link{border:1px solid rgba(255,113,56,.5);padding:11px 17px;color:var(--orange)}
+.menu-btn{display:none;background:none;border:0;color:white;font-size:23px}
 
-@keyframes reveal{
-  to{opacity:1;transform:translateY(0)}
+/* GENERAL */
+.container{width:min(1160px,88%);margin:auto}
+.section{padding:125px 0;position:relative}
+.section-label{
+  color:var(--orange);font:10px 'JetBrains Mono',monospace;
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;
 }
-
-@keyframes fade{to{opacity:1}}
-
-@keyframes load{
-  from{transform:translateX(-100%)}
-  to{transform:translateX(300%)}
+.section-title{
+  font-size:clamp(36px,6vw,72px);letter-spacing:-.06em;
+  line-height:1.04;font-weight:600;max-width:800px;
 }
-
-#skip{
-  position:absolute;
-  bottom:35px;
-  right:6vw;
-  color:var(--muted);
-  background:none;
-  border:1px solid var(--line);
-  padding:9px 15px;
-  font:10px var(--mono);
-  cursor:pointer;
-}
+.section-desc{color:var(--muted);line-height:1.8;max-width:590px;margin-top:23px;font-size:15px}
+.line{height:1px;background:var(--line);margin:0 6vw}
 
 /* HERO */
-
 .hero{
-  min-height:100svh;
-  padding:150px 8vw 100px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  position:relative;
-}
-
-.hero-grid{
-  display:grid;
-  grid-template-columns:1.35fr .65fr;
-  align-items:center;
-  gap:40px;
-}
-
-.hero h1{
-  font-size:clamp(55px,9vw,120px);
-  line-height:.88;
-  letter-spacing:-.075em;
-  max-width:850px;
-  margin:30px 0;
-}
-
-.hero h1 .stroke{
-  color:transparent;
-  -webkit-text-stroke:1px rgba(255,255,255,.65);
-}
-
-.hero h1 .accent{color:var(--orange)}
-
-.hero-desc{
-  max-width:560px;
-  font-size:16px;
-  color:#b3bbc8;
-  line-height:1.8;
-}
-
-.hero-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-top:35px;
-}
-
-.btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  padding:14px 20px;
-  border:1px solid var(--line);
-  background:rgba(255,255,255,.025);
-  color:var(--white);
-  font:11px var(--mono);
-  transition:.3s;
-  cursor:pointer;
-}
-
-.btn:hover{
-  border-color:var(--orange);
-  transform:translateY(-3px);
-}
-
-.btn.primary{
-  background:var(--orange);
-  color:#090b0e;
-  border-color:var(--orange);
-}
-
-.hero-side{
-  border-left:1px solid var(--line);
-  padding:25px;
-  background:linear-gradient(135deg,rgba(255,113,56,.045),transparent);
-}
-
-.side-title{
-  font:10px var(--mono);
-  color:var(--muted);
-  letter-spacing:.15em;
-  margin-bottom:25px;
-}
-
-.metric{
-  padding:17px 0;
-  border-top:1px solid var(--line);
-}
-
-.metric small{
-  display:block;
-  color:var(--muted);
-  font:10px var(--mono);
-  margin-bottom:7px;
-}
-
-.metric strong{
-  font-size:20px;
-  font-weight:500;
-}
-
-.metric strong span{color:var(--orange)}
-
-.hero-bottom{
-  position:absolute;
-  bottom:35px;
-  left:8vw;
-  right:8vw;
-  display:flex;
-  justify-content:space-between;
-  color:var(--muted);
-  font:10px var(--mono);
-  letter-spacing:.1em;
-}
-
-.scroll-indicator{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-.scroll-indicator:before{
-  content:"";
-  width:40px;
-  height:1px;
-  background:var(--orange);
-}
-
-/* SECTIONS */
-
-section.content{
-  min-height:75vh;
-  max-width:1250px;
-  margin:auto;
-  padding:130px 8vw;
-  position:relative;
-}
-
-.section-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  margin-bottom:65px;
-  gap:20px;
-}
-
-.section-head h2{
-  font-size:clamp(40px,7vw,82px);
-  letter-spacing:-.07em;
-  line-height:.95;
-  margin-top:20px;
-}
-
-.section-number{
-  font:12px var(--mono);
-  color:var(--muted);
-}
-
-.about-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:80px;
-}
-
-.about-large{
-  font-size:clamp(26px,4vw,46px);
-  line-height:1.25;
-  letter-spacing:-.04em;
-}
-
-.about-large span{color:var(--orange)}
-
-.about-detail{
-  color:var(--muted);
-  line-height:1.9;
-  font-size:15px;
-}
-
-.about-detail p+p{margin-top:20px}
-
-.code-panel{
-  margin-top:40px;
-  padding:20px;
-  border:1px solid var(--line);
-  background:rgba(13,17,25,.75);
-  font:11px/2 var(--mono);
-  color:var(--muted);
-}
-
-.code-panel .key{color:var(--blue)}
-.code-panel .value{color:var(--orange)}
-
-/* ENGINEERING VISUALS */
-
-.engineering{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  border:1px solid var(--line);
-  background:rgba(13,17,25,.65);
-}
-
-.eng-item{
-  min-height:220px;
-  padding:30px;
-  border-right:1px solid var(--line);
-  position:relative;
+  min-height:100vh;display:flex;align-items:center;padding:150px 0 90px;
   overflow:hidden;
-  transition:.4s;
 }
-
-.eng-item:last-child{border:0}
-
-.eng-item:hover{
-  background:rgba(255,113,56,.045);
+.hero-grid{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;
 }
-
-.eng-icon{
-  width:44px;
-  height:44px;
-  border:1px solid rgba(255,113,56,.35);
-  display:grid;
-  place-items:center;
-  color:var(--orange);
-  font:18px var(--mono);
-  margin-bottom:30px;
+.hero-kicker{
+  font:11px 'JetBrains Mono',monospace;color:var(--orange);
+  letter-spacing:3px;margin-bottom:30px;
 }
-
-.eng-item h3{
-  font-size:19px;
-  margin-bottom:12px;
+.hero h1{
+  font-size:clamp(54px,9vw,112px);line-height:.93;
+  letter-spacing:-.085em;font-weight:600;
 }
-
-.eng-item p{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.8;
+.hero h1 .outline{
+  color:transparent;-webkit-text-stroke:1px rgba(237,240,245,.65);
 }
+.hero-copy{font-size:16px;line-height:1.8;color:#9ba4b4;max-width:540px;margin-top:32px}
+.hero-actions{display:flex;gap:13px;margin-top:35px;flex-wrap:wrap}
+.btn{
+  padding:15px 22px;font:10px 'JetBrains Mono',monospace;
+  letter-spacing:1px;border:1px solid var(--line);display:inline-flex;
+  align-items:center;gap:12px;transition:.3s;
+}
+.btn-primary{background:var(--orange);color:#090b0e;border-color:var(--orange)}
+.btn-primary:hover{background:#ff8b5e;transform:translateY(-3px)}
+.btn-outline:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-3px)}
+.hero-meta{display:flex;gap:35px;margin-top:60px;flex-wrap:wrap}
+.meta-item small{display:block;color:#687182;font:9px 'JetBrains Mono',monospace;letter-spacing:2px;margin-bottom:9px}
+.meta-item strong{font-size:13px;font-weight:500}
+.hero-visual{height:510px;position:relative;display:grid;place-items:center}
+.orbit{
+  width:min(420px,85vw);aspect-ratio:1;border:1px solid rgba(255,255,255,.08);
+  border-radius:50%;position:absolute;animation:spin 28s linear infinite;
+}
+.orbit:before,.orbit:after{
+  content:"";position:absolute;border:1px solid rgba(255,113,56,.17);
+  border-radius:50%;inset:12%;
+}
+.orbit:after{inset:25%;border-color:rgba(99,141,255,.2)}
+.orbit-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 25px var(--orange);top:12%;left:25%}
+.core{
+  width:180px;height:180px;border-radius:50%;position:relative;
+  display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(255,113,56,.18),rgba(99,141,255,.04) 55%,transparent 70%);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 0 100px rgba(255,113,56,.08),inset 0 0 60px rgba(99,141,255,.08);
+}
+.core span{font:11px 'JetBrains Mono',monospace;letter-spacing:2px;color:var(--orange)}
+.visual-tag{
+  position:absolute;font:9px 'JetBrains Mono',monospace;color:#8b96a8;
+  letter-spacing:1px;padding:10px 13px;border:1px solid var(--line);
+  background:rgba(7,9,13,.65);backdrop-filter:blur(8px);
+}
+.tag-a{top:12%;right:0}.tag-b{bottom:17%;left:0}.tag-c{bottom:5%;right:8%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:90px;margin-top:60px}
+.about-big{font-size:clamp(24px,3.3vw,39px);line-height:1.35;letter-spacing:-1.5px}
+.about-text{color:#929baa;line-height:1.9;font-size:14px}
+.about-text p+p{margin-top:18px}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:40px}
+.stat{border-top:1px solid var(--line);padding-top:17px}
+.stat strong{font-size:28px;display:block;letter-spacing:-1px}
+.stat span{font:9px 'JetBrains Mono',monospace;color:#747f90;letter-spacing:1px}
+
+/* LAB */
+.lab-section{background:linear-gradient(180deg,transparent,rgba(15,21,32,.65),transparent)}
+.lab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:55px}
+.lab-card{
+  min-height:230px;padding:27px;border:1px solid var(--line);
+  background:rgba(13,17,25,.68);position:relative;overflow:hidden;transition:.4s;
+}
+.lab-card:before{
+  content:"";position:absolute;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,113,56,.12),transparent 70%);
+  right:-65px;top:-65px;transition:.4s;
+}
+.lab-card:hover{transform:translateY(-7px);border-color:rgba(255,113,56,.45)}
+.lab-card:hover:before{transform:scale(1.5)}
+.card-index{font:10px 'JetBrains Mono',monospace;color:var(--orange)}
+.card-icon{font-size:28px;margin:30px 0 18px;display:block}
+.lab-card h3{font-size:19px;margin-bottom:11px}
+.lab-card p{font-size:12px;color:#8791a1;line-height:1.8;max-width:300px}
 
 /* SKILLS */
-
-.skill-grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:15px;
+.skills-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px;margin-top:55px}
+.skill-group{border-top:1px solid var(--line);padding:22px 0}
+.skill-group h3{font-size:17px;margin-bottom:18px}
+.skill-tags{display:flex;gap:9px;flex-wrap:wrap}
+.skill-tags span{
+  padding:10px 13px;border:1px solid var(--line);color:#aeb6c3;
+  font:10px 'JetBrains Mono',monospace;transition:.25s;
 }
-
-.skill-card{
-  padding:28px;
-  border:1px solid var(--line);
-  background:rgba(13,17,25,.6);
-  transition:.35s;
-}
-
-.skill-card:hover{
-  border-color:rgba(255,113,56,.55);
-  transform:translateY(-5px);
-}
-
-.skill-card small{
-  font:10px var(--mono);
-  color:var(--orange);
-  letter-spacing:.13em;
-}
-
-.skill-card h3{
-  font-size:25px;
-  margin:16px 0;
-  letter-spacing:-.04em;
-}
-
-.tags{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:18px;
-}
-
-.tag{
-  padding:7px 10px;
-  border:1px solid var(--line);
-  color:#b4bdcb;
-  font:10px var(--mono);
-}
+.skill-tags span:hover{color:var(--orange);border-color:var(--orange);transform:translateY(-2px)}
+.skill-note{font-size:14px;line-height:1.9;color:#9099a8}
 
 /* PROJECTS */
-
-.project-list{
-  border-top:1px solid var(--line);
-}
-
+.project-list{margin-top:55px;border-top:1px solid var(--line)}
 .project{
-  display:grid;
-  grid-template-columns:75px 1fr 40px;
-  gap:20px;
-  align-items:start;
-  padding:35px 10px;
-  border-bottom:1px solid var(--line);
-  transition:.35s;
+  display:grid;grid-template-columns:75px 1fr 1fr 30px;gap:25px;
+  align-items:center;padding:30px 10px;border-bottom:1px solid var(--line);
+  transition:.3s;position:relative;
 }
-
-.project:hover{
-  background:rgba(255,113,56,.035);
-  padding-left:22px;
-}
-
-.project-num{
-  font:11px var(--mono);
-  color:var(--orange);
-  padding-top:8px;
-}
-
-.project h3{
-  font-size:clamp(25px,4vw,43px);
-  letter-spacing:-.055em;
-  margin-bottom:10px;
-}
-
-.project p{
-  max-width:650px;
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.8;
-}
-
-.project-arrow{
-  font-size:25px;
-  color:var(--orange);
-  transition:.3s;
-}
-
-.project:hover .project-arrow{transform:translate(5px,-5px)}
+.project:hover{background:rgba(255,255,255,.025);padding-left:20px}
+.project-num{font:11px 'JetBrains Mono',monospace;color:var(--orange)}
+.project h3{font-size:clamp(20px,3vw,29px);letter-spacing:-1px}
+.project p{font-size:12px;line-height:1.7;color:#8993a3;max-width:420px}
+.project-arrow{font-size:22px;color:#7e899a;transition:.3s}
+.project:hover .project-arrow{color:var(--orange);transform:translate(4px,-4px)}
+.project-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.project-tags span{font:9px 'JetBrains Mono',monospace;color:#8e99a9}
 
 /* PROCESS */
-
-.process{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  border-top:1px solid var(--line);
-  border-bottom:1px solid var(--line);
-}
-
-.process-item{
-  padding:30px 20px 30px 0;
-  border-right:1px solid var(--line);
-}
-
-.process-item:not(:first-child){padding-left:25px}
-
-.process-item:last-child{border:0}
-
-.process-item small{
-  font:10px var(--mono);
-  color:var(--orange);
-}
-
-.process-item h3{
-  margin:18px 0 12px;
-  font-size:22px;
-}
-
-.process-item p{
-  font-size:13px;
-  color:var(--muted);
-  line-height:1.8;
-}
+.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:55px}
+.process-card{padding:25px 20px;border-top:1px solid var(--orange);background:rgba(255,255,255,.018)}
+.process-card small{font:10px 'JetBrains Mono',monospace;color:var(--orange)}
+.process-card h3{margin:24px 0 12px;font-size:18px}
+.process-card p{font-size:12px;line-height:1.8;color:#8791a1}
 
 /* CONTACT */
-
+.contact-section{padding-bottom:150px}
 .contact-box{
-  border:1px solid var(--line);
-  padding:clamp(30px,7vw,80px);
-  position:relative;
-  overflow:hidden;
-  background:linear-gradient(115deg,rgba(255,113,56,.075),rgba(99,141,255,.035),transparent);
+  margin-top:55px;border:1px solid var(--line);
+  background:radial-gradient(ellipse at 90% 0%,rgba(255,113,56,.1),transparent 45%),#0b0f16;
+  padding:clamp(30px,7vw,80px);position:relative;overflow:hidden;
 }
-
-.contact-box h2{
-  font-size:clamp(40px,8vw,95px);
-  line-height:.95;
-  letter-spacing:-.075em;
-  max-width:850px;
-}
-
-.contact-box h2 span{color:var(--orange)}
-
-.contact-box p{
-  margin-top:25px;
-  color:var(--muted);
-  max-width:550px;
-  line-height:1.8;
-}
-
+.contact-box h3{font-size:clamp(35px,7vw,76px);line-height:1;letter-spacing:-.07em;max-width:700px}
+.contact-box p{color:#8e98a8;line-height:1.8;margin-top:25px;max-width:520px}
+.contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:35px}
 footer{
-  padding:35px 8vw;
-  border-top:1px solid var(--line);
-  display:flex;
-  justify-content:space-between;
-  gap:20px;
-  color:var(--muted);
-  font:10px var(--mono);
+  padding:30px 6vw;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  color:#737d8e;font:9px 'JetBrains Mono',monospace;letter-spacing:1px;
 }
+footer a{color:var(--orange)}
 
-#hud{
-  position:fixed;
-  right:20px;
-  bottom:20px;
-  z-index:5;
-  pointer-events:none;
-  color:rgba(255,255,255,.48);
-  font:9px/1.8 var(--mono);
-  text-align:right;
-  letter-spacing:.08em;
-}
-
-#hud strong{color:var(--orange);font-weight:400}
-
-.reveal{
-  opacity:0;
-  transform:translateY(35px);
-  transition:opacity .9s,transform .9s;
-}
-
-.reveal.visible{
-  opacity:1;
-  transform:translateY(0);
-}
-
-/* RESPONSIVE */
-
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .8s,transform .8s}
+.reveal.visible{opacity:1;transform:translateY(0)}
 @media(max-width:850px){
-  nav{padding:0 5vw}
-  .nav-links{gap:15px}
-  .nav-status{display:none}
-  .hero-grid{grid-template-columns:1fr}
-  .hero-side{display:grid;grid-template-columns:repeat(3,1fr);border-left:0;border-top:1px solid var(--line);padding:15px 0}
-  .side-title{display:none}
-  .metric{padding:12px}
-  .metric:not(:last-child){border-right:1px solid var(--line)}
-  .about-grid{grid-template-columns:1fr;gap:35px}
-  .engineering{grid-template-columns:1fr}
-  .eng-item{border-right:0;border-bottom:1px solid var(--line)}
-  .eng-item:last-child{border-bottom:0}
-  .process{grid-template-columns:repeat(2,1fr)}
-  .process-item:nth-child(2){border-right:0}
-  .process-item:nth-child(3){border-top:1px solid var(--line)}
-  .process-item:nth-child(4){border-top:1px solid var(--line)}
+ .hero-grid{grid-template-columns:1fr}
+ .hero-visual{height:380px}
+ .about-grid,.skills-layout{grid-template-columns:1fr;gap:35px}
+ .lab-grid{grid-template-columns:repeat(2,1fr)}
+ .process-grid{grid-template-columns:repeat(2,1fr)}
+ .project{grid-template-columns:40px 1fr 25px}
+ .project p{grid-column:2}
+ .project-arrow{grid-column:3;grid-row:1}
 }
-
-@media(max-width:550px){
-  nav{height:64px}
-  .nav-links{gap:12px}
-  .nav-links a{font-size:9px}
-  .logo{font-size:17px}
-  .hero{padding:125px 7vw 110px}
-  .hero h1{font-size:clamp(48px,13vw,72px)}
-  .hero-desc{font-size:14px}
-  .hero-side{grid-template-columns:1fr}
-  .metric{border-right:0!important}
-  section.content{padding:100px 7vw;min-height:auto}
-  .section-head{margin-bottom:40px}
-  .skill-grid{grid-template-columns:1fr}
-  .project{grid-template-columns:35px 1fr 20px;gap:10px}
-  .process{grid-template-columns:1fr}
-  .process-item{border-right:0!important;border-top:1px solid var(--line)}
-  .process-item:not(:first-child){padding-left:0}
-  .process-item:first-child{border-top:0}
-  footer{flex-direction:column}
-  #hud{display:none}
-  .hero-bottom{font-size:8px}
+@media(max-width:600px){
+ .site-header{padding:19px 6vw}
+ .nav{
+  display:none;position:absolute;top:100%;left:0;right:0;padding:25px 6vw;
+  background:rgba(7,9,13,.97);flex-direction:column;align-items:flex-start;
+  border-bottom:1px solid var(--line);
+ }
+ .nav.open{display:flex}
+ .menu-btn{display:block}
+ .section{padding:90px 0}
+ .hero{padding-top:135px}
+ .hero-visual{height:320px}
+ .orbit{width:280px}
+ .core{width:130px;height:130px}
+ .lab-grid{grid-template-columns:1fr}
+ .process-grid{grid-template-columns:1fr 1fr}
+ .about-stats{gap:10px}
+ .stat strong{font-size:22px}
+ .intro-top{top:22px}
+ .intro-bottom{bottom:20px;align-items:flex-start;flex-direction:column}
+ .intro-controls{width:100%}
+ .intro-controls button{flex:1;padding:10px 6px}
+ .intro-name{font-size:clamp(28px,8vw,55px)}
+ .intro-kicker{letter-spacing:3px}
 }
-
 @media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{
-    scroll-behavior:auto!important;
-    animation-duration:.01ms!important;
-    transition-duration:.01ms!important;
-  }
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
 
-<body class="loading">
+<body class="intro-active">
 
-<canvas id="world" aria-label="Interactive 3D computational neural network"></canvas>
+<canvas id="world"></canvas>
 <div class="noise"></div>
 
-<!-- INTRO -->
-
-<div id="intro">
-  <div class="intro-content">
-    <div class="intro-label">INDEPENDENT DIGITAL ENGINEERING LAB</div>
-    <div class="intro-name">ANIKET <span>(ANDYY)</span></div>
-    <div class="intro-sub">AI / ML DEVELOPER · SYSTEMS BUILDER</div>
-    <div class="intro-line"></div>
+<!-- OPENING EXPERIENCE -->
+<section id="intro">
+  <canvas id="introCanvas"></canvas>
+  <div class="intro-vignette"></div>
+  <div class="intro-top">
+    <span class="brand">ANDYY / SYSTEM INITIALIZATION</span>
+    <span id="introClock">00:00:00</span>
   </div>
-  <button id="skip">SKIP INTRO ↗</button>
-</div>
 
-<!-- NAVIGATION -->
+  <div class="intro-center">
+    <div class="intro-kicker" id="introKicker">NEURAL ARCHITECTURE / 001</div>
+    <div class="intro-name" id="introName">ANIKET (ANDYY)</div>
+    <div class="intro-sub" id="introSub">AI / MACHINE LEARNING / DIGITAL ENGINEERING</div>
+  </div>
 
-<nav>
-  <a class="logo" href="#home">ANDYY<span>.</span></a>
+  <div class="intro-bottom">
+    <div class="intro-status">
+      <strong id="introPercent">00%</strong>
+      &nbsp; <span id="introStatus">INITIALIZING NEURAL TOPOLOGY</span>
+    </div>
+    <div class="intro-controls">
+      <button id="pauseIntro">Ⅱ PAUSE</button>
+      <button id="soundIntro">♪ SOUND OFF</button>
+      <button id="skipIntro">SKIP INTRO ↗</button>
+    </div>
+  </div>
+  <div class="intro-progress" id="introProgress"></div>
+</section>
 
-  <div class="nav-links">
-    <a href="#home">HOME</a>
+<header class="site-header" id="header">
+  <a href="#home" class="logo">ANDYY<span>.</span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <nav class="nav" id="nav">
     <a href="#about">ABOUT</a>
-    <a href="#engineering">LAB</a>
-    <a href="#skills">SKILLS</a>
-    <a href="#projects">WORK</a>
-    <a href="#contact">CONTACT</a>
-  </div>
-
-  <div class="nav-status">
-    <span class="status-dot"></span>
-    SYSTEM ACTIVE
-  </div>
-</nav>
+    <a href="#lab">LAB</a>
+    <a href="#skills">EXPERTISE</a>
+    <a href="#projects">PROJECTS</a>
+    <a href="#contact" class="contact-link">LET'S CONNECT ↗</a>
+  </nav>
+</header>
 
 <main>
-
 <!-- HERO -->
-
 <section class="hero" id="home">
-
-  <div class="hero-grid">
-
-    <div>
-      <div class="eyebrow">AI / ML DEVELOPER · DIGITAL ENGINEERING</div>
-
-      <h1>
-        BUILDING<br>
-        <span class="stroke">INTELLIGENCE.</span><br>
-        <span class="accent">ENGINEERING</span><br>
-        POSSIBILITIES.
-      </h1>
-
-      <p class="hero-desc">
-        I'm Aniket (Andyy). I explore artificial intelligence,
-        engineer intelligent systems and transform ideas into
-        functional digital products.
+  <div class="container hero-grid">
+    <div class="hero-content reveal">
+      <div class="hero-kicker">AI / ML DEVELOPER &nbsp;·&nbsp; DIGITAL ENGINEER</div>
+      <h1>Building<br><span class="outline">intelligence.</span></h1>
+      <p class="hero-copy">
+        I'm Aniket (Andyy). I explore the intersection of artificial intelligence,
+        software engineering and experimental technology — turning complex ideas
+        into functional intelligent systems.
       </p>
-
       <div class="hero-actions">
-        <a href="#projects" class="btn primary">EXPLORE PROJECTS ↗</a>
-        <a href="#contact" class="btn">INITIATE CONTACT ↗</a>
+        <a class="btn btn-primary" href="#projects">EXPLORE MY WORK ↗</a>
+        <a class="btn btn-outline" href="#contact">GET IN TOUCH</a>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-item"><small>FOCUS</small><strong>Generative AI & ML</strong></div>
+        <div class="meta-item"><small>APPROACH</small><strong>Learn → Build → Iterate</strong></div>
+        <div class="meta-item"><small>MODE</small><strong>Experimental</strong></div>
       </div>
     </div>
-
-    <div class="hero-side">
-      <div class="side-title">ENGINEERING PROFILE / 001</div>
-
-      <div class="metric">
-        <small>PRIMARY DOMAIN</small>
-        <strong>Artificial <span>Intelligence</span></strong>
-      </div>
-
-      <div class="metric">
-        <small>CORE INTEREST</small>
-        <strong>Generative AI</strong>
-      </div>
-
-      <div class="metric">
-        <small>BUILD PHILOSOPHY</small>
-        <strong>Learn → Build</strong>
-      </div>
+    <div class="hero-visual reveal">
+      <div class="orbit"><span class="orbit-dot"></span></div>
+      <div class="core"><span>ANDYY / AI</span></div>
+      <div class="visual-tag tag-a">NEURAL SYSTEMS / ACTIVE</div>
+      <div class="visual-tag tag-b">COMPUTATIONAL DESIGN</div>
+      <div class="visual-tag tag-c">BUILDING THE NEXT</div>
     </div>
-
   </div>
-
-  <div class="hero-bottom">
-    <span>EST. IN CURIOSITY / BUILT THROUGH EXPERIMENTATION</span>
-    <span class="scroll-indicator">SCROLL TO EXPLORE</span>
-  </div>
-
 </section>
+
+<div class="line"></div>
 
 <!-- ABOUT -->
-
-<section class="content" id="about">
-
-  <div class="section-head reveal">
-    <div>
-      <div class="eyebrow">01 / IDENTITY</div>
-      <h2>Beyond the<br>ordinary interface.</h2>
-    </div>
-    <div class="section-number">ABOUT / 001</div>
-  </div>
-
-  <div class="about-grid reveal">
-
-    <div class="about-large">
-      I don't just study technology.
-      I <span>experiment, engineer and build</span>
-      things that people can actually use.
-    </div>
-
-    <div class="about-detail">
-      <p>
-        My interests lie at the intersection of artificial intelligence,
-        machine learning, software engineering and computational systems.
-      </p>
-
-      <p>
-        I enjoy understanding how systems work beneath the surface,
-        experimenting with models, designing architectures and
-        developing practical applications.
-      </p>
-
-      <p>
-        My approach is simple: learn something, build something,
-        test it, improve it and repeat.
-      </p>
-
-      <div class="code-panel">
-        <div><span class="key">const</span> identity = {</div>
-        <div>&nbsp;&nbsp;name: <span class="value">"Aniket (Andyy)"</span>,</div>
-        <div>&nbsp;&nbsp;role: <span class="value">"AI/ML Developer"</span>,</div>
-        <div>&nbsp;&nbsp;mindset: <span class="value">"Build First"</span>,</div>
-        <div>&nbsp;&nbsp;direction: <span class="value">"Intelligent Systems"</span></div>
-        <div>};</div>
+<section class="section" id="about">
+  <div class="container">
+    <div class="section-label reveal">01 / THE THINKER</div>
+    <h2 class="section-title reveal">Curiosity is the<br>starting point.</h2>
+    <div class="about-grid">
+      <div class="about-big reveal">
+        I don't just study technology. I learn it by <span class="orange">building things.</span>
+      </div>
+      <div class="about-text reveal">
+        <p>
+          I'm Aniket (Andyy), an AI/ML developer interested in building
+          intelligent applications, practical AI systems and experimental
+          software experiences.
+        </p>
+        <p>
+          My workflow is simple: understand a concept, experiment with it,
+          turn it into a project, identify what breaks, and improve the system.
+          I enjoy working across the full journey — from an initial idea
+          to a usable product.
+        </p>
+        <p>
+          My current interests include Generative AI, Retrieval-Augmented
+          Generation, LLM applications, AI security and agentic systems.
+        </p>
+        <div class="about-stats">
+          <div class="stat"><strong>AI</strong><span>CORE INTEREST</span></div>
+          <div class="stat"><strong>BUILD</strong><span>LEARNING METHOD</span></div>
+          <div class="stat"><strong>∞</strong><span>EXPERIMENTATION</span></div>
+        </div>
       </div>
     </div>
-
   </div>
 </section>
+
+<div class="line"></div>
 
 <!-- DIGITAL ENGINEERING LAB -->
-
-<section class="content" id="engineering">
-
-  <div class="section-head reveal">
-    <div>
-      <div class="eyebrow">02 / DIGITAL ENGINEERING LAB</div>
-      <h2>Ideas into<br>engineered systems.</h2>
+<section class="section lab-section" id="lab">
+  <div class="container">
+    <div class="section-label reveal">02 / DIGITAL ENGINEERING LAB</div>
+    <h2 class="section-title reveal">An experimental<br>technology space.</h2>
+    <p class="section-desc reveal">
+      A collection of disciplines I explore to design, engineer and develop
+      intelligent digital systems.
+    </p>
+    <div class="lab-grid">
+      <article class="lab-card reveal">
+        <span class="card-index">LAB / 001</span>
+        <span class="card-icon">◉</span>
+        <h3>Neural Intelligence</h3>
+        <p>Exploring neural networks, machine learning concepts, model behaviour and intelligent computation.</p>
+      </article>
+      <article class="lab-card reveal">
+        <span class="card-index">LAB / 002</span>
+        <span class="card-icon">⌘</span>
+        <h3>Generative Systems</h3>
+        <p>Building applications around LLMs, RAG pipelines, prompt engineering and AI-powered workflows.</p>
+      </article>
+      <article class="lab-card reveal">
+        <span class="card-index">LAB / 003</span>
+        <span class="card-icon">⬡</span>
+        <h3>Software Architecture</h3>
+        <p>Designing practical application architectures, backend systems, APIs and integrated products.</p>
+      </article>
+      <article class="lab-card reveal">
+        <span class="card-index">LAB / 004</span>
+        <span class="card-icon">⟁</span>
+        <h3>AI Security</h3>
+        <p>Investigating LLM vulnerabilities, model evaluation, adversarial testing and reliability.</p>
+      </article>
+      <article class="lab-card reveal">
+        <span class="card-index">LAB / 005</span>
+        <span class="card-icon">◈</span>
+        <h3>Computational Interfaces</h3>
+        <p>Creating immersive digital experiences through interactive interfaces, motion and visual systems.</p>
+      </article>
+      <article class="lab-card reveal">
+        <span class="card-index">LAB / 006</span>
+        <span class="card-icon">⌬</span>
+        <h3>Product Engineering</h3>
+        <p>Turning experimental concepts into useful products with real workflows and practical applications.</p>
+      </article>
     </div>
-    <div class="section-number">LAB / 002</div>
-  </div>
-
-  <div class="engineering reveal">
-
-    <div class="eng-item">
-      <div class="eng-icon">01</div>
-      <h3>Computational Intelligence</h3>
-      <p>
-        Exploring machine learning, neural networks, LLMs,
-        model behaviour and intelligent computation.
-      </p>
-    </div>
-
-    <div class="eng-item">
-      <div class="eng-icon">02</div>
-      <h3>System Engineering</h3>
-      <p>
-        Designing application architectures, data pipelines,
-        AI workflows and integrated digital systems.
-      </p>
-    </div>
-
-    <div class="eng-item">
-      <div class="eng-icon">03</div>
-      <h3>Product Development</h3>
-      <p>
-        Transforming technical experiments into practical
-        software products and useful applications.
-      </p>
-    </div>
-
   </div>
 </section>
+
+<div class="line"></div>
 
 <!-- SKILLS -->
-
-<section class="content" id="skills">
-
-  <div class="section-head reveal">
-    <div>
-      <div class="eyebrow">03 / TECHNICAL CAPABILITIES</div>
-      <h2>Engineering<br>toolkit.</h2>
-    </div>
-    <div class="section-number">SKILLS / 003</div>
-  </div>
-
-  <div class="skill-grid reveal">
-
-    <div class="skill-card">
-      <small>01 / INTELLIGENCE</small>
-      <h3>Artificial Intelligence</h3>
-      <p class="muted">Building and understanding intelligent applications.</p>
-      <div class="tags">
-        <span class="tag">Machine Learning</span>
-        <span class="tag">Generative AI</span>
-        <span class="tag">LLMs</span>
-        <span class="tag">RAG</span>
-        <span class="tag">Agentic AI</span>
-        <span class="tag">Prompt Engineering</span>
-        <span class="tag">LLM Security</span>
-        <span class="tag">Evaluation</span>
+<section class="section" id="skills">
+  <div class="container">
+    <div class="section-label reveal">03 / TECHNICAL EXPERTISE</div>
+    <h2 class="section-title reveal">Tools are instruments.<br>Ideas are the engine.</h2>
+    <div class="skills-layout">
+      <p class="skill-note reveal">
+        My technical interests span AI development, application engineering
+        and experimentation. I focus on understanding how technologies
+        work together to create useful systems.
+      </p>
+      <div class="reveal">
+        <div class="skill-group">
+          <h3>AI / Machine Learning</h3>
+          <div class="skill-tags">
+            <span>Python</span><span>Machine Learning</span><span>Generative AI</span>
+            <span>LLMs</span><span>RAG</span><span>Embeddings</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h3>AI Application Engineering</h3>
+          <div class="skill-tags">
+            <span>Prompt Engineering</span><span>Vector Search</span>
+            <span>API Integration</span><span>AI Workflows</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h3>Development</h3>
+          <div class="skill-tags">
+            <span>HTML</span><span>CSS</span><span>JavaScript</span>
+            <span>Streamlit</span><span>Git</span><span>GitHub</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h3>Research Interests</h3>
+          <div class="skill-tags">
+            <span>LLM Security</span><span>AI Evaluation</span>
+            <span>Agentic AI</span><span>System Design</span>
+          </div>
+        </div>
       </div>
     </div>
-
-    <div class="skill-card">
-      <small>02 / DEVELOPMENT</small>
-      <h3>Software Development</h3>
-      <p class="muted">Creating applications and integrating intelligent services.</p>
-      <div class="tags">
-        <span class="tag">Python</span>
-        <span class="tag">Streamlit</span>
-        <span class="tag">API Integration</span>
-        <span class="tag">Application Development</span>
-        <span class="tag">Data Processing</span>
-      </div>
-    </div>
-
-    <div class="skill-card">
-      <small>03 / ENGINEERING</small>
-      <h3>System Architecture</h3>
-      <p class="muted">Thinking in workflows, components and interconnected systems.</p>
-      <div class="tags">
-        <span class="tag">AI Architecture</span>
-        <span class="tag">Workflow Automation</span>
-        <span class="tag">Data Pipelines</span>
-        <span class="tag">Computational Systems</span>
-      </div>
-    </div>
-
-    <div class="skill-card">
-      <small>04 / ENVIRONMENT</small>
-      <h3>Tools & Ecosystem</h3>
-      <p class="muted">Tools used for experimentation and development.</p>
-      <div class="tags">
-        <span class="tag">Google Colab</span>
-        <span class="tag">Git</span>
-        <span class="tag">GitHub</span>
-        <span class="tag">Model APIs</span>
-        <span class="tag">Python Ecosystem</span>
-      </div>
-    </div>
-
   </div>
 </section>
+
+<div class="line"></div>
 
 <!-- PROJECTS -->
-
-<section class="content" id="projects">
-
-  <div class="section-head reveal">
-    <div>
-      <div class="eyebrow">04 / SELECTED ENGINEERING</div>
-      <h2>Things I've<br>been building.</h2>
-    </div>
-    <div class="section-number">PROJECTS / 004</div>
-  </div>
-
-  <div class="project-list reveal">
-
-    <article class="project">
-      <span class="project-num">01</span>
-      <div>
-        <h3>ANIKTRON</h3>
-        <p>
-          AI-powered question paper creation system.
-          Converts handwritten examination questions into
-          structured, editable question papers and PDFs,
-          including diagrams and document processing.
-        </p>
-        <div class="tags">
-          <span class="tag">AI Extraction</span>
-          <span class="tag">OCR Workflows</span>
-          <span class="tag">Structured JSON</span>
-          <span class="tag">PDF Generation</span>
-        </div>
-      </div>
-      <span class="project-arrow">↗</span>
-    </article>
-
-    <article class="project">
-      <span class="project-num">02</span>
-      <div>
-        <h3>ANKORA GRAPH</h3>
-        <p>
-          Educational performance analytics.
-          IPL-style dual graphs, subject comparisons,
-          unique pattern detection, AI-assisted remarks
-          and result reporting.
-        </p>
-        <div class="tags">
-          <span class="tag">Data Analytics</span>
-          <span class="tag">Custom Algorithms</span>
-          <span class="tag">AI Insights</span>
-        </div>
-      </div>
-      <span class="project-arrow">↗</span>
-    </article>
-
-    <article class="project">
-      <span class="project-num">03</span>
-      <div>
-        <h3>SHAKAL RAG</h3>
-        <p>
-          Retrieval-augmented generation project exploring
-          document retrieval, semantic search and
-          knowledge-grounded AI responses.
-        </p>
-        <div class="tags">
-          <span class="tag">RAG</span>
-          <span class="tag">LLMs</span>
-          <span class="tag">Semantic Search</span>
-        </div>
-      </div>
-      <span class="project-arrow">↗</span>
-    </article>
-
-    <article class="project">
-      <span class="project-num">04</span>
-      <div>
-        <h3>MOKAMBO AI</h3>
-        <p>
-          An AI product and intelligent systems project
-          exploring practical AI application development.
-        </p>
-        <div class="tags">
-          <span class="tag">AI Systems</span>
-          <span class="tag">Product Development</span>
-        </div>
-      </div>
-      <span class="project-arrow">↗</span>
-    </article>
-
-    <article class="project">
-      <span class="project-num">05</span>
-      <div>
-        <h3>CAL</h3>
-        <p>
-          LLM Security Golden Benchmark.
-          A project focused on evaluating LLM security
-          and model behaviour.
-        </p>
-        <div class="tags">
-          <span class="tag">LLM Security</span>
-          <span class="tag">Benchmarking</span>
-          <span class="tag">Evaluation</span>
-        </div>
-      </div>
-      <span class="project-arrow">↗</span>
-    </article>
-
-    <article class="project">
-      <span class="project-num">06</span>
-      <div>
-        <h3>CourseMate AI</h3>
-        <p>
-          An AI-powered education project focused on
-          making learning and educational workflows
-          more intelligent.
-        </p>
-        <div class="tags">
-          <span class="tag">AI Education</span>
-          <span class="tag">Generative AI</span>
-        </div>
-      </div>
-      <span class="project-arrow">↗</span>
-    </article>
-
-    <article class="project">
-      <span class="project-num">07</span>
-      <div>
-        <h3>AutoPrice AI</h3>
-        <p>
-          An intelligent pricing project exploring
-          data-driven price analysis and automation.
-        </p>
-        <div class="tags">
-          <span class="tag">AI</span>
-          <span class="tag">Data Analysis</span>
-          <span class="tag">Automation</span>
-        </div>
-      </div>
-      <span class="project-arrow">↗</span>
-    </article>
-
-  </div>
-
-  <div class="hero-actions">
-    <a class="btn" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
-      EXPLORE GITHUB ↗
-    </a>
-  </div>
-
-</section>
-
-<!-- PHILOSOPHY -->
-
-<section class="content" id="process">
-
-  <div class="section-head reveal">
-    <div>
-      <div class="eyebrow">05 / ENGINEERING PHILOSOPHY</div>
-      <h2>How I approach<br>building.</h2>
-    </div>
-    <div class="section-number">PROCESS / 005</div>
-  </div>
-
-  <div class="process reveal">
-
-    <div class="process-item">
-      <small>STAGE / 01</small>
-      <h3>Learn</h3>
-      <p>Understand concepts, technologies and underlying principles.</p>
-    </div>
-
-    <div class="process-item">
-      <small>STAGE / 02</small>
-      <h3>Experiment</h3>
-      <p>Test ideas, explore possibilities and investigate limitations.</p>
-    </div>
-
-    <div class="process-item">
-      <small>STAGE / 03</small>
-      <h3>Engineer</h3>
-      <p>Build functional systems and transform ideas into products.</p>
-    </div>
-
-    <div class="process-item">
-      <small>STAGE / 04</small>
-      <h3>Improve</h3>
-      <p>Evaluate results, refine architecture and keep building.</p>
-    </div>
-
-  </div>
-</section>
-
-<!-- CONTACT -->
-
-<section class="content" id="contact">
-
-  <div class="contact-box reveal">
-
-    <div class="eyebrow">06 / CONNECTION TERMINAL</div>
-
-    <h2>
-      LET'S BUILD<br>
-      SOMETHING <span>INTELLIGENT.</span>
-    </h2>
-
-    <p>
-      Interested in AI, intelligent systems, engineering
-      collaborations or building something ambitious?
-      Let's connect.
+<section class="section" id="projects">
+  <div class="container">
+    <div class="section-label reveal">04 / SELECTED EXPERIMENTS</div>
+    <h2 class="section-title reveal">Ideas engineered<br>into systems.</h2>
+    <p class="section-desc reveal">
+      Selected projects and experiments across AI, automation,
+      application development and intelligent software.
     </p>
 
-    <div class="hero-actions">
-
-      <a class="btn primary" href="mailto:as9771033@gmail.com">
-        SEND MESSAGE ↗
+    <div class="project-list">
+      <a class="project reveal" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
+        <span class="project-num">01</span>
+        <div><h3>ANIKTRON</h3><div class="project-tags"><span>AI DOCUMENT PROCESSING</span><span>·</span><span>AUTOMATION</span></div></div>
+        <p>An AI-powered question paper generation system designed to transform source material into structured examination documents.</p>
+        <span class="project-arrow">↗</span>
       </a>
-
-      <a class="btn" href="https://github.com/aniket-andyy"
-         target="_blank" rel="noopener">GITHUB ↗</a>
-
-      <a class="btn"
-         href="https://www.linkedin.com/in/aniket-sharma-42a700418/"
-         target="_blank" rel="noopener">LINKEDIN ↗</a>
-
+      <a class="project reveal" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
+        <span class="project-num">02</span>
+        <div><h3>ANKORA GRAPH</h3><div class="project-tags"><span>DATA ANALYTICS</span><span>·</span><span>VISUALIZATION</span></div></div>
+        <p>An academic performance analysis concept focused on understanding progress, patterns and student performance through data.</p>
+        <span class="project-arrow">↗</span>
+      </a>
+      <a class="project reveal" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
+        <span class="project-num">03</span>
+        <div><h3>SHAKAL RAG</h3><div class="project-tags"><span>GENERATIVE AI</span><span>·</span><span>RAG</span></div></div>
+        <p>An exploration of retrieval-augmented generation and context-aware question answering systems.</p>
+        <span class="project-arrow">↗</span>
+      </a>
+      <a class="project reveal" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
+        <span class="project-num">04</span>
+        <div><h3>MOKAMBO AI</h3><div class="project-tags"><span>ARTIFICIAL INTELLIGENCE</span><span>·</span><span>EXPERIMENTAL</span></div></div>
+        <p>An experimental AI project exploring intelligent application design and practical AI capabilities.</p>
+        <span class="project-arrow">↗</span>
+      </a>
+      <a class="project reveal" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
+        <span class="project-num">05</span>
+        <div><h3>CAL</h3><div class="project-tags"><span>LLM SECURITY</span><span>·</span><span>EVALUATION</span></div></div>
+        <p>LLM Security Golden Benchmark — an exploration of structured evaluation and security testing for language models.</p>
+        <span class="project-arrow">↗</span>
+      </a>
+      <a class="project reveal" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
+        <span class="project-num">06</span>
+        <div><h3>COURSEMATE AI</h3><div class="project-tags"><span>EDTECH</span><span>·</span><span>GENERATIVE AI</span></div></div>
+        <p>An AI-assisted learning concept designed to support course-related discovery and learning workflows.</p>
+        <span class="project-arrow">↗</span>
+      </a>
+      <a class="project reveal" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">
+        <span class="project-num">07</span>
+        <div><h3>AUTOPRICE AI</h3><div class="project-tags"><span>AI</span><span>·</span><span>PRICE ANALYSIS</span></div></div>
+        <p>An AI-oriented project exploring automated price analysis and intelligent decision support.</p>
+        <span class="project-arrow">↗</span>
+      </a>
     </div>
-
-    <p class="mono">as9771033@gmail.com</p>
-
   </div>
-
 </section>
 
+<div class="line"></div>
+
+<!-- PROCESS -->
+<section class="section">
+  <div class="container">
+    <div class="section-label reveal">05 / ENGINEERING METHODOLOGY</div>
+    <h2 class="section-title reveal">The way I build.</h2>
+    <div class="process-grid">
+      <div class="process-card reveal"><small>PHASE / 01</small><h3>Discover</h3><p>Understand the problem, explore the concept and identify the technical possibilities.</p></div>
+      <div class="process-card reveal"><small>PHASE / 02</small><h3>Experiment</h3><p>Test ideas, explore technologies and build small working prototypes.</p></div>
+      <div class="process-card reveal"><small>PHASE / 03</small><h3>Engineer</h3><p>Connect components, develop the architecture and build the actual application.</p></div>
+      <div class="process-card reveal"><small>PHASE / 04</small><h3>Iterate</h3><p>Test, evaluate, identify limitations and continuously improve the product.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="line"></div>
+
+<!-- CONTACT -->
+<section class="section contact-section" id="contact">
+  <div class="container">
+    <div class="section-label reveal">06 / OPEN CHANNEL</div>
+    <div class="contact-box reveal">
+      <div class="section-label">HAVE AN IDEA? LET'S ENGINEER IT.</div>
+      <h3>Let's build something <span class="orange">intelligent.</span></h3>
+      <p>
+        Interested in AI, ambitious experiments, software engineering
+        or building something meaningful? Let's connect and explore
+        what we can create.
+      </p>
+      <div class="contact-links">
+        <a class="btn btn-primary" href="mailto:as9771033@gmail.com">EMAIL ME ↗</a>
+        <a class="btn btn-outline" href="https://github.com/aniket-andyy" target="_blank" rel="noopener">GITHUB ↗</a>
+        <a class="btn btn-outline" href="https://www.linkedin.com/in/aniket-sharma-42a700418/" target="_blank" rel="noopener">LINKEDIN ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
-  <span>ANDYY. / DIGITAL ENGINEERING LAB</span>
-  <span>ANIKET (ANDYY) · AI/ML DEVELOPER</span>
-  <span>DESIGNED TO EXPLORE. BUILT TO ENGINEER.</span>
+  <span>© 2026 ANIKET (ANDYY) / ALL SYSTEMS OPERATIONAL</span>
+  <span>DESIGNED & ENGINEERED WITH INTENT.</span>
+  <a href="#home">BACK TO TOP ↑</a>
 </footer>
 
-<div id="hud">
-  <div>RENDER ENGINE / <strong>THREE.JS</strong></div>
-  <div>NEURAL NETWORK / <strong id="nodes">0 NODES</strong></div>
-  <div>ACTIVE SIGNALS / <strong id="signals">0</strong></div>
-  <div>CAMERA / <strong>3D PERSPECTIVE</strong></div>
-</div>
-
-<!-- THREE.JS -->
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
 <script>
-(()=>{
-"use strict";
+/* =====================================================
+   INTRO ENGINE — THREE.JS NEURAL NETWORK
+   22 SECOND SEQUENCE
+===================================================== */
+(() => {
+  const canvas = document.getElementById('introCanvas');
+  const intro = document.getElementById('intro');
+  const duration = 22;
+  let elapsed = 0;
+  let paused = false;
+  let soundEnabled = false;
+  let finished = false;
+  let lastTime = performance.now();
+  let audioContext = null;
+  let audioOscillator = null;
+  let audioGain = null;
 
-const canvas=document.getElementById("world");
-const intro=document.getElementById("intro");
-const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const mobile=innerWidth<700;
+  const percent = document.getElementById('introPercent');
+  const status = document.getElementById('introStatus');
+  const progress = document.getElementById('introProgress');
+  const clock = document.getElementById('introClock');
+  const name = document.getElementById('introName');
+  const kicker = document.getElementById('introKicker');
+  const sub = document.getElementById('introSub');
+  const pauseButton = document.getElementById('pauseIntro');
+  const soundButton = document.getElementById('soundIntro');
 
-let renderer,scene,camera,clock;
-let network=[],connections=[],particles=[],dust,grid;
-let mouse={x:0,y:0};
-let scroll=0;
-let active=true;
-let frameCount=0;
-let elapsed=0;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x05070b,.027);
 
-const orange=new THREE.Color("#ff7138");
-const blue=new THREE.Color("#638dff");
-const white=new THREE.Color("#eaf0ff");
+  const camera = new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1000);
+  camera.position.set(0,0,19);
 
-try{
- renderer=new THREE.WebGLRenderer({
-  canvas,
-  antialias:!mobile,
-  alpha:true,
-  powerPreference:"high-performance"
- });
-}catch(e){
- intro.classList.add("done");
- document.body.classList.remove("loading");
- return;
-}
+  const renderer = new THREE.WebGLRenderer({
+    canvas,alpha:true,antialias:true,powerPreference:'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
 
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
-renderer.setSize(innerWidth,innerHeight);
-renderer.setClearColor(0x07090d,0);
+  const root = new THREE.Group();
+  scene.add(root);
 
-scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x07090d,.006);
+  const layers = [8,12,12,12,12,6];
+  const nodes = [];
+  const connections = [];
+  const pulses = [];
+  const layerGroups = [];
 
-camera=new THREE.PerspectiveCamera(
- 55,
- innerWidth/innerHeight,
- .1,
- 1000
-);
+  const materialOrange = new THREE.MeshBasicMaterial({color:0xff7138});
+  const materialBlue = new THREE.MeshBasicMaterial({color:0x638dff});
+  const materialWhite = new THREE.MeshBasicMaterial({color:0xe6eaf2});
+  const nodeGeo = new THREE.SphereGeometry(.075,12,12);
 
-camera.position.set(0,4,55);
+  const positions = [];
+  const weights = [];
 
-clock=new THREE.Clock();
+  function seeded(i,j,k){
+    const n=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;
+    return (n-Math.floor(n))*2-1;
+  }
 
-const root=new THREE.Group();
-scene.add(root);
+  layers.forEach((count,li)=>{
+    const group=new THREE.Group();
+    root.add(group);
+    layerGroups.push(group);
+    const layer=[];
+    const spacing=2.25;
+    for(let i=0;i<count;i++){
+      const y=(count-1)/2-i;
+      const position=new THREE.Vector3((li-2.5)*spacing,y*.57,0);
+      const mesh=new THREE.Mesh(nodeGeo,li===0?materialBlue:materialOrange);
+      mesh.position.copy(position);
+      group.add(mesh);
 
-const neural=new THREE.Group();
-root.add(neural);
-
-const layers=[8,12,14,12,10,6];
-const nodes=[];
-const links=[];
-
-let seed=829;
-function random(){
- seed=(seed*16807)%2147483647;
- return (seed-1)/2147483646;
-}
-
-function rand(min,max){
- return min+random()*(max-min);
-}
-
-/* GRID */
-
-const gridHelper=new THREE.GridHelper(
- 180,
- 65,
-  0x263a55,
-  0x172335
-);
-
-gridHelper.position.y=-24;
-gridHelper.material.transparent=true;
-gridHelper.material.opacity=.35;
-scene.add(gridHelper);
-grid=gridHelper;
-
-/* ORBITAL STRUCTURES */
-
-function makeRing(radius,tube,color,x,y,z,rotation){
- const geometry=new THREE.TorusGeometry(radius,tube,8,150);
- const material=new THREE.MeshBasicMaterial({
-  color,
-  transparent:true,
-  opacity:.35,
-  wireframe:true
- });
-
- const mesh=new THREE.Mesh(geometry,material);
- mesh.position.set(x,y,z);
- mesh.rotation.set(...rotation);
- root.add(mesh);
- return mesh;
-}
-
-const rings=[
- makeRing(18,.025,0xff7138,0,0,0,[1.2,.2,.4]),
- makeRing(24,.025,0x638dff,0,0,0,[.4,1,.8]),
- makeRing(30,.02,0xff7138,0,0,0,[1,.6,.1])
-];
-
-/* NEURAL NETWORK */
-
-layers.forEach((count,l)=>{
- const layer=[];
-
- for(let i=0;i<count;i++){
-  const angle=(i/count)*Math.PI*2;
-  const radius=9+(l%2)*2;
-
-  const position=new THREE.Vector3(
-   (l-(layers.length-1)/2)*11,
-   Math.cos(angle)*radius,
-   Math.sin(angle)*radius
-  );
-
-  const geo=new THREE.SphereGeometry(
-   l===0||l===layers.length-1?.38:.29,
-   12,12
-  );
-
-  const mat=new THREE.MeshBasicMaterial({
-   color:l%2===0?orange:blue
+      const glow=new THREE.Mesh(
+        new THREE.SphereGeometry(.19,12,12),
+        new THREE.MeshBasicMaterial({
+          color:li===0?0x638dff:0xff7138,
+          transparent:true,opacity:.12
+        })
+      );
+      glow.position.copy(position);
+      group.add(glow);
+      layer.push({mesh,glow,position:position.clone(),value:0});
+      nodes.push(mesh);
+    }
+    positions.push(layer);
   });
 
-  const mesh=new THREE.Mesh(geo,mat);
-  mesh.position.copy(position);
-  neural.add(mesh);
+  for(let l=0;l<layers.length-1;l++){
+    const layerConnections=[];
+    for(let a=0;a<layers[l];a++){
+      for(let b=0;b<layers[l+1];b++){
+        const start=positions[l][a].position;
+        const end=positions[l+1][b].position;
+        const geometry=new THREE.BufferGeometry().setFromPoints([start,end]);
+        const material=new THREE.LineBasicMaterial({
+          color:0x56647b,transparent:true,opacity:.16
+        });
+        const line=new THREE.Line(geometry,material);
+        root.add(line);
+        const connection={
+          line,start:start.clone(),end:end.clone(),
+          weight:seeded(l,a,b),layer:l,a,b
+        };
+        layerConnections.push(connection);
+        connections.push(connection);
+      }
+    }
+    weights.push(layerConnections);
+  }
 
-  const glow=new THREE.PointLight(
-   l%2===0?0xff7138:0x638dff,
-   .65,
-   8
+  // Ambient stars
+  const starCount=900;
+  const starPositions=new Float32Array(starCount*3);
+  for(let i=0;i<starCount;i++){
+    starPositions[i*3]=(Math.random()-.5)*42;
+    starPositions[i*3+1]=(Math.random()-.5)*25;
+    starPositions[i*3+2]=(Math.random()-.5)*20;
+  }
+  const starGeometry=new THREE.BufferGeometry();
+  starGeometry.setAttribute('position',new THREE.BufferAttribute(starPositions,3));
+  const stars=new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({color:0x91a6c9,size:.025,transparent:true,opacity:.55})
   );
+  scene.add(stars);
 
-  glow.position.copy(position);
-  neural.add(glow);
+  // Traveling electrical particles
+  const pulseGeo=new THREE.SphereGeometry(.045,8,8);
+  for(let i=0;i<100;i++){
+    const mesh=new THREE.Mesh(pulseGeo,
+      new THREE.MeshBasicMaterial({color:i%3===0?0x638dff:0xff7138}));
+    scene.add(mesh);
+    pulses.push({mesh,edge:Math.floor(Math.random()*connections.length),t:Math.random(),speed:.28+Math.random()*.5});
+  }
 
-  const node={
-   mesh,
-   glow,
-   base:position.clone(),
-   layer:l,
-   index:i,
-   phase:rand(0,6.28)
-  };
+  // Calculation display
+  const annotation=document.createElement('div');
+  annotation.style.cssText=`
+    position:absolute;left:50%;bottom:18%;transform:translateX(-50%);
+    z-index:4;color:#ff9b71;font:10px 'JetBrains Mono',monospace;
+    letter-spacing:1px;text-align:center;opacity:0;white-space:nowrap;
+    text-shadow:0 0 15px rgba(255,113,56,.5);pointer-events:none;
+  `;
+  intro.appendChild(annotation);
 
-  layer.push(node);
-  nodes.push(node);
- }
+  const calculations=[
+    'INPUT VECTOR  x = [0.42, 0.81, 0.23, 0.67 ...]',
+    'LAYER 01  ·  WEIGHTED SUM  z = Wx + b',
+    'ACTIVATION  ·  ReLU(z) = max(0, z)',
+    'LAYER 02  ·  COMPUTING 12 NEURON ACTIVATIONS',
+    'SIGNAL PROPAGATION  ·  FORWARD PASS',
+    'HIDDEN LAYER  ·  NON-LINEAR TRANSFORMATION',
+    'OUTPUT LAYER  ·  TANH ACTIVATION',
+    'COMPUTATION COMPLETE  ·  SIGNAL SYNCHRONIZED'
+  ];
 
- network.push(layer);
-});
+  function calculateForward(){
+    let values=positions[0].map((n,i)=>.3+.7*Math.abs(Math.sin(i*1.7)));
+    positions[0].forEach((n,i)=>n.value=values[i]);
+    for(let l=0;l<weights.length;l++){
+      const next=[];
+      for(let b=0;b<layers[l+1];b++){
+        let sum=seeded(l,b,91)*.2;
+        for(let a=0;a<layers[l];a++){
+          sum+=values[a]*weights[l].find(c=>c.a===a&&c.b===b).weight;
+        }
+        const value=l===weights.length-1?Math.tanh(sum):Math.max(0,sum);
+        next.push(value);
+        positions[l+1][b].value=value;
+      }
+      values=next;
+    }
+  }
+  calculateForward();
 
-/* CONNECTIONS */
+  function activateLayer(layerIndex){
+    const layer=positions[layerIndex];
+    layer.forEach(n=>{
+      n.mesh.scale.setScalar(1+Math.abs(n.value)*1.8);
+      n.glow.material.opacity=.12+Math.abs(n.value)*.5;
+    });
+  }
 
-for(let l=0;l<network.length-1;l++){
- network[l].forEach((a,i)=>{
-  network[l+1].forEach((b,j)=>{
-   const geometry=new THREE.BufferGeometry().setFromPoints([
-    a.base,b.base
-   ]);
+  // Name particle field
+  const nameCanvas=document.createElement('canvas');
+  const nameCtx=nameCanvas.getContext('2d');
+  nameCanvas.width=1100;nameCanvas.height=200;
+  nameCtx.fillStyle='white';
+  nameCtx.font='bold 100px Arial';
+  nameCtx.textAlign='center';
+  nameCtx.textBaseline='middle';
+  nameCtx.fillText('ANIKET (ANDYY)',550,100);
+  const imageData=nameCtx.getImageData(0,0,1100,200).data;
+  const namePoints=[];
+  for(let y=0;y<200;y+=4){
+    for(let x=0;x<1100;x+=4){
+      if(imageData[(y*1100+x)*4+3]>100){
+        namePoints.push(new THREE.Vector3(
+          (x-550)*.016,(100-y)*.016,0
+        ));
+      }
+    }
+  }
 
-   const material=new THREE.LineBasicMaterial({
-    color:(i+j)%3===0?0xff7138:0x638dff,
-    transparent:true,
-    opacity:.11,
-    blending:THREE.AdditiveBlending
-   });
+  const nameGeometry=new THREE.BufferGeometry();
+  const nameArray=new Float32Array(namePoints.length*3);
+  const nameTarget=new Float32Array(namePoints.length*3);
+  const nameColors=new Float32Array(namePoints.length*3);
 
-   const line=new THREE.Line(geometry,material);
-   neural.add(line);
-
-   const signal=new THREE.Mesh(
-    new THREE.SphereGeometry(.15,8,8),
-    new THREE.MeshBasicMaterial({
-     color:(i+j)%3===0?orange:blue
-    })
-   );
-
-   neural.add(signal);
-
-   const connection={
-    a,b,line,signal,
-    phase:rand(0,1),
-    speed:rand(.15,.65)
-   };
-
-   links.push(connection);
-   connections.push(connection);
+  for(let i=0;i<namePoints.length;i++){
+    const p=namePoints[i];
+    nameTarget[i*3]=p.x;
+    nameTarget[i*3+1]=p.y;
+    nameTarget[i*3+2]=p.z;
+    nameArray[i*3]=(Math.random()-.5)*25;
+    nameArray[i*3+1]=(Math.random()-.5)*12;
+    nameArray[i*3+2]=(Math.random()-.5)*8;
+    nameColors[i*3]=1;
+    nameColors[i*3+1]=.45+Math.random()*.25;
+    nameColors[i*3+2]=.2;
+  }
+  nameGeometry.setAttribute('position',new THREE.BufferAttribute(nameArray,3));
+  nameGeometry.setAttribute('color',new THREE.BufferAttribute(nameColors,3));
+  const nameMaterial=new THREE.PointsMaterial({
+    size:.025,vertexColors:true,transparent:true,opacity:0,
+    blending:THREE.AdditiveBlending,depthWrite:false
   });
- });
-}
+  const nameCloud=new THREE.Points(nameGeometry,nameMaterial);
+  scene.add(nameCloud);
 
-/* DUST PARTICLES */
+  function lerp(a,b,t){return a+(b-a)*t}
+  function smooth(t){return t*t*(3-2*t)}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 
-const dustCount=mobile?700:1800;
-const dustPositions=new Float32Array(dustCount*3);
+  function setStatus(t){
+    let index=0;
+    if(t<3)index=0;
+    else if(t<5.5)index=1;
+    else if(t<8)index=2;
+    else if(t<11)index=3;
+    else if(t<14)index=4;
+    else if(t<16.5)index=5;
+    else if(t<18.5)index=6;
+    else index=7;
+    status.textContent=calculations[index];
+  }
 
-for(let i=0;i<dustCount;i++){
- dustPositions[i*3]=rand(-110,110);
- dustPositions[i*3+1]=rand(-75,75);
- dustPositions[i*3+2]=rand(-110,70);
-}
+  function finishIntro(){
+    if(finished)return;
+    finished=true;
+    document.body.classList.remove('intro-active');
+    intro.classList.add('hidden');
+    setTimeout(()=>intro.style.display='none',1100);
+  }
 
-const dustGeometry=new THREE.BufferGeometry();
-dustGeometry.setAttribute(
- "position",
- new THREE.BufferAttribute(dustPositions,3)
-);
+  function updateIntro(t,delta){
+    const p=clamp(t/duration,0,1);
+    percent.textContent=Math.round(p*100).toString().padStart(2,'0')+'%';
+    progress.style.width=(p*100)+'%';
+    clock.textContent='00:'+Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0');
+    setStatus(t);
 
-dust=new THREE.Points(
- dustGeometry,
- new THREE.PointsMaterial({
-  color:0x7896bc,
-  size:.12,
-  transparent:true,
-  opacity:.5,
-  sizeAttenuation:true
- })
-);
+    // Network assembles from darkness
+    const assembly=smooth(clamp(t/3,0,1));
+    root.scale.setScalar(lerp(.55,1,assembly));
+    root.rotation.y=Math.sin(t*.22)*.12;
+    root.rotation.x=Math.sin(t*.18)*.05;
 
-scene.add(dust);
+    // Move camera through the network
+    camera.position.x=Math.sin(t*.16)*.45;
+    camera.position.y=Math.sin(t*.21)*.25;
+    camera.position.z=lerp(23,17,smooth(clamp(t/9,0,1)));
+    camera.lookAt(0,0,0);
 
-/* FLOATING GEOMETRY */
+    // Layer-by-layer activation
+    const activeLayer=Math.floor(clamp((t-2)/2.7,0,5));
+    positions.forEach((layer,index)=>{
+      const amount=clamp((t-2-index*2.1)/1.1,0,1);
+      layer.forEach(n=>{
+        const intensity=amount*(.5+Math.abs(n.value)*.5);
+        n.mesh.material=n.value>.25?materialOrange:materialBlue;
+        n.mesh.scale.setScalar(.8+intensity*.8);
+        n.glow.material.opacity=.05+intensity*.35;
+      });
+      if(t>2+index*2.1&&t<5+index*2.1)activateLayer(index);
+    });
 
-const shapes=[];
+    // Connections light up as information flows
+    connections.forEach(c=>{
+      const active=clamp((t-2-c.layer*2.15)/1.3,0,1);
+      c.line.material.opacity=.08+active*.38;
+      c.line.material.color.set(active>.5?0xff7138:0x56647b);
+    });
 
-for(let i=0;i<(mobile?8:20);i++){
- const geo=i%2===0
-  ?new THREE.IcosahedronGeometry(rand(.5,1.5),1)
-  :new THREE.OctahedronGeometry(rand(.5,1.5),0);
+    // Moving data packets
+    pulses.forEach(pulse=>{
+      const c=connections[pulse.edge];
+      pulse.t+=delta*pulse.speed;
+      if(pulse.t>1){pulse.t=0;pulse.edge=Math.floor(Math.random()*connections.length)}
+      const position=new THREE.Vector3().lerpVectors(c.start,c.end,pulse.t);
+      pulse.mesh.position.copy(position);
+      pulse.mesh.material.opacity=1;
+      pulse.mesh.scale.setScalar(.6+Math.sin(t*5+pulse.edge)*.3);
+    });
 
- const mat=new THREE.MeshBasicMaterial({
-  color:i%2===0?orange:blue,
-  wireframe:true,
-  transparent:true,
-  opacity:.3
- });
+    // Calculation overlay
+    annotation.style.opacity=t>3&&t<18?.8:0;
+    if(t>3&&t<18){
+      annotation.textContent=calculations[Math.min(7,Math.floor((t-3)/2))];
+    }
 
- const mesh=new THREE.Mesh(geo,mat);
+    // Network transforms into name particles
+    const transformation=smooth(clamp((t-16)/3.5,0,1));
+    if(transformation>0){
+      root.scale.setScalar(1-transformation*.75);
+      root.position.y=transformation*2;
+      nameMaterial.opacity=transformation;
+      const attr=nameGeometry.attributes.position;
+      for(let i=0;i<namePoints.length;i++){
+        const index=i*3;
+        const scatterX=nameTarget[index]+Math.sin(i*3.7+t)*.12;
+        const scatterY=nameTarget[index+1]+Math.cos(i*2.1+t)*.12;
+        attr.array[index]=lerp(nameArray[index],scatterX,transformation);
+        attr.array[index+1]=lerp(nameArray[index+1],scatterY,transformation);
+        attr.array[index+2]=lerp(nameArray[index+2],0,transformation);
+      }
+      attr.needsUpdate=true;
+      camera.position.z=lerp(17,20,transformation);
+      camera.lookAt(0,0,0);
+    }
 
- mesh.position.set(
-  rand(-55,55),
-  rand(-35,35),
-  rand(-40,25)
- );
+    // Elegant identity reveal
+    if(t>18.2){
+      name.classList.add('show');
+      kicker.style.opacity='1';
+      sub.classList.add('show');
+      annotation.style.opacity='0';
+      nameMaterial.opacity=Math.max(0,1-(t-18.2)*.55);
+    }
 
- mesh.userData={
-  speed:rand(.1,.6),
-  phase:rand(0,6.28)
- };
+    // Exit into portfolio
+    if(t>=duration)finishIntro();
+  }
 
- scene.add(mesh);
- shapes.push(mesh);
-}
+  function animate(now){
+    requestAnimationFrame(animate);
+    const delta=Math.min((now-lastTime)/1000,.04);
+    lastTime=now;
 
-/* SCANNING BEAM */
+    if(!paused&&!finished){
+      elapsed+=delta;
+      updateIntro(elapsed,delta);
+    }
+    stars.rotation.y+=delta*.006;
+    renderer.render(scene,camera);
+  }
+  requestAnimationFrame(animate);
 
-const beamGeometry=new THREE.PlaneGeometry(95,.035);
-const beamMaterial=new THREE.MeshBasicMaterial({
- color:orange,
- transparent:true,
- opacity:.5,
- side:THREE.DoubleSide,
- blending:THREE.AdditiveBlending
-});
+  function skip(){
+    elapsed=duration;
+    finishIntro();
+  }
+  document.getElementById('skipIntro').addEventListener('click',skip);
 
-const beam=new THREE.Mesh(beamGeometry,beamMaterial);
-beam.position.z=-12;
-scene.add(beam);
+  pauseButton.addEventListener('click',()=>{
+    paused=!paused;
+    pauseButton.textContent=paused?'▶ RESUME':'Ⅱ PAUSE';
+  });
 
-/* PULSE ANIMATION */
+  soundButton.addEventListener('click',()=>{
+    soundEnabled=!soundEnabled;
+    soundButton.textContent=soundEnabled?'♪ SOUND ON':'♪ SOUND OFF';
+    if(soundEnabled){
+      try{
+        audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+        if(audioContext.state==='suspended')audioContext.resume();
+        if(!audioOscillator){
+          audioOscillator=audioContext.createOscillator();
+          audioGain=audioContext.createGain();
+          audioOscillator.type='sine';
+          audioOscillator.frequency.value=55;
+          audioGain.gain.value=.018;
+          audioOscillator.connect(audioGain);
+          audioGain.connect(audioContext.destination);
+          audioOscillator.start();
+        }
+        audioGain.gain.setTargetAtTime(.018,audioContext.currentTime,.2);
+      }catch(e){}
+    }else if(audioGain&&audioContext){
+      audioGain.gain.setTargetAtTime(0,audioContext.currentTime,.15);
+    }
+  });
 
-function animateSignals(time){
- connections.forEach((c,i)=>{
-  const p=(time*c.speed+c.phase)%1;
+  window.addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+})();
 
-  c.signal.position.lerpVectors(
-   c.a.mesh.position,
-   c.b.mesh.position,
-   p
-  );
+/* =====================================================
+   AMBIENT WEBSITE BACKGROUND
+===================================================== */
+(() => {
+  const canvas=document.getElementById('world');
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);
+  camera.position.z=18;
 
-  const pulse=Math.pow(
-   Math.max(0,Math.sin(p*Math.PI)),
-   2
-  );
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  renderer.setSize(innerWidth,innerHeight);
 
-  c.signal.scale.setScalar(.5+pulse*1.7);
-  c.line.material.opacity=.07+pulse*.45;
-  c.a.glow.intensity=.25+pulse*.8;
-  c.b.glow.intensity=.25+pulse*.8;
- });
-}
+  const group=new THREE.Group();
+  scene.add(group);
+  const layers=[8,12,14,12,10,6];
+  const nodes=[];
+  const edges=[];
+  const spacing=2.3;
 
-/* ANIMATION */
+  layers.forEach((count,l)=>{
+    const layer=[];
+    for(let i=0;i<count;i++){
+      const y=(count-1)/2-i;
+      const position=new THREE.Vector3((l-2.5)*spacing,y*.55,0);
+      const mesh=new THREE.Mesh(
+        new THREE.SphereGeometry(.055,8,8),
+        new THREE.MeshBasicMaterial({color:l%2?0xff7138:0x638dff})
+      );
+      mesh.position.copy(position);
+      group.add(mesh);
+      layer.push({mesh,position});
+      nodes.push(mesh);
+    }
+    if(l>0){
+      const previous=window.__ambientLayers[l-1];
+      previous.forEach(a=>{
+        layer.forEach(b=>{
+          const geometry=new THREE.BufferGeometry().setFromPoints([a.position,b.position]);
+          const material=new THREE.LineBasicMaterial({color:0x52617b,transparent:true,opacity:.12});
+          const line=new THREE.Line(geometry,material);
+          group.add(line);
+          edges.push({line,a,b,phase:Math.random()*6.28});
+        });
+      });
+    }
+    window.__ambientLayers=window.__ambientLayers||[];
+    window.__ambientLayers.push(layer);
+  });
 
-function animate(){
- requestAnimationFrame(animate);
+  const particles=[];
+  const particleGeometry=new THREE.SphereGeometry(.035,8,8);
+  for(let i=0;i<65;i++){
+    const mesh=new THREE.Mesh(particleGeometry,
+      new THREE.MeshBasicMaterial({color:i%2?0xff7138:0x638dff}));
+    group.add(mesh);
+    particles.push({mesh,edge:Math.floor(Math.random()*edges.length),t:Math.random()});
+  }
 
- const dt=Math.min(clock.getDelta(),.04);
- elapsed+=dt;
- frameCount++;
+  let mouseX=0,mouseY=0,scrollY=0;
+  window.addEventListener('mousemove',e=>{
+    mouseX=(e.clientX/innerWidth-.5)*2;
+    mouseY=(e.clientY/innerHeight-.5)*2;
+  });
+  window.addEventListener('scroll',()=>{scrollY=window.scrollY});
 
- if(!active)return;
+  const clock=new THREE.Clock();
+  function render(){
+    requestAnimationFrame(render);
+    const t=clock.getElapsedTime();
+    const dt=Math.min(clock.getDelta(),.04);
 
- const time=elapsed;
+    group.rotation.y=mouseX*.08+Math.sin(t*.1)*.04;
+    group.rotation.x=mouseY*.05+Math.sin(t*.13)*.025;
+    group.position.y=-scrollY*.00025;
+    group.position.x=Math.sin(t*.17)*.15;
 
- // Network breathing
- neural.rotation.y=Math.sin(time*.16)*.12;
- neural.rotation.x=Math.sin(time*.12)*.07;
+    edges.forEach(e=>{
+      e.line.material.opacity=.07+.09*(.5+.5*Math.sin(t*.7+e.phase));
+    });
+    particles.forEach(p=>{
+      const edge=edges[p.edge];
+      p.t+=dt*.15;
+      if(p.t>1){p.t=0;p.edge=Math.floor(Math.random()*edges.length)}
+      p.mesh.position.lerpVectors(edge.a.position,edge.b.position,p.t);
+    });
+    renderer.render(scene,camera);
+  }
+  render();
 
- nodes.forEach(n=>{
-  const wave=Math.sin(time*1.5+n.phase)*.5;
+  window.addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+})();
 
-  n.mesh.position.y=n.base.y+wave;
-  n.mesh.scale.setScalar(
-   1+Math.max(0,wave)*.35
-  );
-
-  n.glow.position.copy(n.mesh.position);
- });
-
- // Signal flow
- animateSignals(time);
-
- // Orbital movement
- rings.forEach((ring,i)=>{
-  ring.rotation.z+=dt*(i%2===0?.06:-.045);
-  ring.rotation.x+=dt*.025;
- });
-
- // Floating engineering objects
- shapes.forEach(s=>{
-  s.rotation.x+=dt*s.userData.speed*.25;
-  s.rotation.y+=dt*s.userData.speed*.4;
-  s.position.y+=Math.sin(time+s.userData.phase)*dt*.35;
- });
-
- // Scanning system
- beam.position.y=Math.sin(time*.45)*17;
- beam.position.x=Math.cos(time*.2)*8;
-
- // Background movement
- dust.rotation.y=time*.008;
- dust.rotation.x=Math.sin(time*.05)*.05;
-
- // Camera interaction
- const targetX=mouse.x*3;
- const targetY=mouse.y*2;
-
- camera.position.x+=(targetX-camera.position.x)*dt*.8;
- camera.position.y+=(targetY+4-camera.position.y)*dt*.8;
-
- // Scroll-based depth
- camera.position.z=55+scroll*15;
- camera.lookAt(0,0,0);
-
- // Responsive scene scale
- root.scale.setScalar(mobile?.8:1);
-
- renderer.render(scene,camera);
-
- if(frameCount%20===0){
-  document.getElementById("nodes").textContent=
-   nodes.length+" NODES";
-
-  document.getElementById("signals").textContent=
-   connections.length+" CHANNELS";
- }
-}
-
-/* INTERACTION */
-
-window.addEventListener("pointermove",e=>{
- mouse.x=(e.clientX/innerWidth-.5)*2;
- mouse.y=-(e.clientY/innerHeight-.5)*2;
+/* =====================================================
+   SITE INTERACTIONS
+===================================================== */
+const header=document.getElementById('header');
+window.addEventListener('scroll',()=>{
+  header.classList.toggle('scrolled',window.scrollY>40);
 },{passive:true});
 
-window.addEventListener("scroll",()=>{
- scroll=window.scrollY/
- Math.max(1,document.body.scrollHeight-innerHeight);
-},{passive:true});
-
-window.addEventListener("resize",()=>{
- const w=innerWidth,h=innerHeight;
-
- renderer.setSize(w,h);
- renderer.setPixelRatio(Math.min(devicePixelRatio,w<700?1.5:2));
-
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
+const menuBtn=document.getElementById('menuBtn');
+const nav=document.getElementById('nav');
+menuBtn.addEventListener('click',()=>nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(link=>{
+  link.addEventListener('click',()=>nav.classList.remove('open'));
 });
-
-document.addEventListener("visibilitychange",()=>{
- active=!document.hidden;
-});
-
-/* INTRO CONTROL */
-
-function finishIntro(){
- intro.classList.add("done");
- document.body.classList.remove("loading");
-}
-
-document.getElementById("skip").addEventListener("click",finishIntro);
-
-if(reduced){
- finishIntro();
-}else{
- setTimeout(finishIntro,4300);
-}
-
-/* SECTION REVEALS */
 
 const observer=new IntersectionObserver(entries=>{
- entries.forEach(entry=>{
-  if(entry.isIntersecting){
-   entry.target.classList.add("visible");
-   observer.unobserve(entry.target);
-  }
- });
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
 },{threshold:.12});
-
-document.querySelectorAll(".reveal").forEach(el=>{
- observer.observe(el);
-});
-
-/* NAVIGATION */
-
-const sections=document.querySelectorAll(
- "section[id]"
-);
-
-const navLinks=document.querySelectorAll(
- ".nav-links a"
-);
-
-const navObserver=new IntersectionObserver(entries=>{
- entries.forEach(entry=>{
-  if(entry.isIntersecting){
-   navLinks.forEach(a=>{
-    a.classList.toggle(
-     "active",
-     a.getAttribute("href")==="#"+entry.target.id
-    );
-   });
-  }
- });
-},{rootMargin:"-40% 0px -50%"});
-
-sections.forEach(section=>{
- navObserver.observe(section);
-});
-
-animate();
-
-})();
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
-
 </body>
 </html>
